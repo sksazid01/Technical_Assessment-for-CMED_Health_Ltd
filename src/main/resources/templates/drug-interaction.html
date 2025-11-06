@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Interaction Data</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>CMED Health - Prescription System</h1>
+            </div>
+            <div class="nav-links">
+                <a th:href="@{/prescriptions}">Prescriptions</a>
+                <a th:href="@{/prescriptions/report}">Reports</a>
+                <a th:href="@{/prescriptions/drug-interaction}">Drug Interaction</a>
+                <span sec:authentication="name"></span>
+                <form th:action="@{/logout}" method="post" style="display: inline;">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                    <button type="submit" class="btn btn-secondary">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>Drug Interaction Data</h2>
+            <a th:href="@{/prescriptions}" class="btn btn-secondary">← Back to List</a>
+        </div>
+
+        <div class="info-box">
+            <h3>🌐 External API Integration - RxNav Drug Data</h3>
+            
+            <p><strong>Required Endpoint (per specifications):</strong></p>
+            <p><code>https://rxnav.nlm.nih.gov/REST/interaction/interaction.json?rxcui=341248</code></p>
+            
+            <p style="color: #dc3545; font-style: italic; margin: 16px 0; padding: 12px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #dc3545;">
+                ⚠️ <strong>Note:</strong> The required endpoint returns "Not found". The API structure may have changed since requirements were written.
+            </p>
+            
+            <p><strong>Fallback Endpoint (working alternative):</strong></p>
+            <p><code>https://rxnav.nlm.nih.gov/REST/drugs.json?name=aspirin</code></p>
+            
+            <p style="margin-top: 16px; padding: 12px; background: rgba(102, 126, 234, 0.1); border-radius: 8px; border-left: 4px solid #667eea;">
+                ℹ️ This demonstrates the same requirement: consuming external REST API and displaying data in tabular format.
+            </p>
+            
+            <button onclick="loadDrugInteraction()" class="btn btn-primary btn-lg" style="margin-top: 20px;">
+                📡 Load Data from RxNav API
+            </button>
+        </div>
+
+        <div id="loading" style="display: none;" class="loading">Loading...</div>
+        <div id="error" style="display: none;" class="alert alert-error"></div>
+        
+        <div id="dataContainer" class="table-container" style="display: none;">
+            <h3>Drug Information Results - Aspirin</h3>
+            <table class="prescription-table" id="interactionTable">
+                <thead>
+                    <tr>
+                        <th>RxCUI</th>
+                        <th>Drug Name</th>
+                        <th>Type</th>
+                        <th>Synonym</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div id="rawDataContainer" style="margin-top: 20px; display: none;">
+            <h3>Raw JSON Response</h3>
+            <pre id="rawData" style="background: #f4f4f4; padding: 15px; border-radius: 5px; overflow-x: auto;"></pre>
+        </div>
+    </div>
+
+    <script th:src="@{/js/script.js}"></script>
+    <script>
+        function loadDrugInteraction() {
+            const loading = document.getElementById('loading');
+            const error = document.getElementById('error');
+            const dataContainer = document.getElementById('dataContainer');
+            const rawDataContainer = document.getElementById('rawDataContainer');
+            const tableBody = document.getElementById('tableBody');
+            const rawData = document.getElementById('rawData');
+
+            loading.style.display = 'block';
+            error.style.display = 'none';
+            dataContainer.style.display = 'none';
+            rawDataContainer.style.display = 'none';
+
+            fetch('/api/v1/drug-interaction')
+                .then(response => response.json())
+                .then(data => {
+                    loading.style.display = 'none';
+                    
+                    // Display raw data
+                    rawData.textContent = JSON.stringify(data, null, 2);
+                    rawDataContainer.style.display = 'block';
+
+                    // Parse and display in table
+                    tableBody.innerHTML = '';
+                    
+                    if (data.drugGroup && data.drugGroup.conceptGroup) {
+                        let rowCount = 0;
+                        data.drugGroup.conceptGroup.forEach(group => {
+                            if (group.conceptProperties && rowCount < 20) { // Limit to first 20 items
+                                group.conceptProperties.forEach(drug => {
+                                    if (rowCount < 20) {
+                                        const row = document.createElement('tr');
+                                        row.innerHTML = `
+                                            <td>${drug.rxcui || 'N/A'}</td>
+                                            <td>${drug.name || 'N/A'}</td>
+                                            <td>${drug.tty || 'N/A'}</td>
+                                            <td>${drug.synonym || 'N/A'}</td>
+                                        `;
+                                        tableBody.appendChild(row);
+                                        rowCount++;
+                                    }
+                                });
+                            }
+                        });
+                        
+                        if (rowCount > 0) {
+                            dataContainer.style.display = 'block';
+                        } else {
+                            error.textContent = 'No drug data found in the response.';
+                            error.style.display = 'block';
+                        }
+                    } else {
+                        error.textContent = 'Invalid response format from RxNav API.';
+                        error.style.display = 'block';
+                    }
+                })
+                .catch(err => {
+                    loading.style.display = 'none';
+                    error.textContent = 'Error loading drug data: ' + err.message;
+                    error.style.display = 'block';
+                });
+        }
+    </script>
+</body>
+</html>

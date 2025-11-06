@@ -1,0 +1,27 @@
+# Production profile
+spring:
+  datasource:
+    # File-based H2 DB to persist across restarts; replace with a production RDBMS as needed
+    url: jdbc:h2:file:./data/prescriptiondb;DB_CLOSE_ON_EXIT=FALSE;AUTO_RECONNECT=TRUE
+    driverClassName: org.h2.Driver
+    username: sa
+    password: 
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+  h2:
+    console:
+      enabled: false
+  thymeleaf:
+    cache: true
+
+server:
+  forward-headers-strategy: framework
+
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    com.cmed: INFO

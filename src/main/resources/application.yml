@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: prescription-system
+
+# OpenAPI/Swagger Configuration (enabled by default; restrict access via network controls in production)
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+# Common logging defaults; profile-specific overrides in application-*.yml
+logging:
+  level:
+    root: INFO

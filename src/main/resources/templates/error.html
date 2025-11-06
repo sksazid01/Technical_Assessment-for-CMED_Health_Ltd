@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - CMED Health</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .error-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .error-container {
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .error-code {
+            font-size: 80px;
+            font-weight: 800;
+            color: #667eea;
+            margin: 0 0 20px 0;
+            line-height: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .error-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin: 0 0 16px 0;
+        }
+
+        .error-message {
+            font-size: 16px;
+            color: #6c757d;
+            margin: 0 0 30px 0;
+            line-height: 1.6;
+        }
+
+        .error-details {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0 30px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .error-details p {
+            margin: 8px 0;
+            font-size: 14px;
+            color: #495057;
+            text-align: left;
+        }
+
+        .error-details strong {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .error-actions .btn {
+            min-width: 150px;
+        }
+
+        .error-suggestions {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #dee2e6;
+        }
+
+        .error-suggestions h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .error-suggestions ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .error-suggestions li {
+            padding: 10px;
+            font-size: 14px;
+            color: #6c757d;
+            text-align: left;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .error-suggestions li:before {
+            content: "→";
+            color: #667eea;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            .error-container {
+                padding: 40px 30px;
+            }
+
+            .error-code {
+                font-size: 60px;
+            }
+
+            .error-title {
+                font-size: 26px;
+            }
+
+            .error-icon {
+                width: 100px;
+                height: 100px;
+                font-size: 50px;
+            }
+
+            .error-actions {
+                flex-direction: column;
+            }
+
+            .error-actions .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .error-container {
+                padding: 30px 20px;
+            }
+
+            .error-code {
+                font-size: 50px;
+            }
+
+            .error-title {
+                font-size: 22px;
+            }
+
+            .error-message {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-page">
+        <div class="error-container">
+            <div class="error-icon">
+                <span>⚠️</span>
+            </div>
+
+            <h1 class="error-code" th:text="${status != null ? status : '500'}">500</h1>
+            
+            <h2 class="error-title" th:text="${error != null ? error : 'Internal Server Error'}">
+                Internal Server Error
+            </h2>
+
+            <p class="error-message" th:text="${message != null ? message : 'An unexpected error occurred. Please try again later.'}">
+                An unexpected error occurred. Please try again later.
+            </p>
+
+            <!-- Error Details (shown if available) -->
+            <div class="error-details" th:if="${timestamp != null or path != null}">
+                <p th:if="${timestamp != null}">
+                    <strong>Timestamp:</strong> <span th:text="${timestamp}"></span>
+                </p>
+                <p th:if="${path != null}">
+                    <strong>Path:</strong> <span th:text="${path}"></span>
+                </p>
+                <p th:if="${status != null}">
+                    <strong>Status Code:</strong> <span th:text="${status}"></span>
+                </p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="error-actions">
+                <a href="javascript:history.back()" class="btn btn-secondary">
+                    ← Go Back
+                </a>
+                <a th:href="@{/prescriptions}" class="btn btn-primary">
+                    🏠 Go to Home
+                </a>
+            </div>
+
+            <!-- Helpful Suggestions -->
+            <div class="error-suggestions">
+                <h3>💡 What you can do:</h3>
+                <ul>
+                    <li>Try refreshing the page</li>
+                    <li>Check if the URL is correct</li>
+                    <li>Return to the home page and try again</li>
+                    <li>If the problem persists, contact support</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

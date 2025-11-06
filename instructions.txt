@@ -1,0 +1,69 @@
+CMED Health LTD
+Connecting People, Saving Lifes
+
+Technical Skills Exam
+(Software Engineers)
+
+Dear Candidate,
+
+Please review the information below before proceeding to take the exam. During this exam, you will be guided through designing and implementing a small but complete web application using either:
+- Java Spring framework using Spring Boot.
+
+You are encouraged to use any good coding techniques, design patterns, or methods you may know. This is an opportunity to show off your software architecture, JAVA, HTML, CSS, and JavaScript skills. But do complete the minimum requirements in the question first.
+
+The exam will test your skills in the following:
+- Understanding requirements specifications
+- Designing application architecture and business logic
+- Working knowledge of Java and Framework
+- Working knowledge of Spring JPA and Spring Security
+- Working knowledge of HTML5 and CSS3
+- Working knowledge of basic JavaScript
+
+Read the entire question paper before writing any code. Ask any clarifying questions that you may have at this point. Write code on the computer.
+
+When you are ready, begin! Good luck!
+
+Md. Rasel H. Raaj
+AMP, Product & Technology
+CMED Health Ltd
+Mobile: 01610139401
+
+---
+
+User Requirements Mini-Specification
+
+You will be creating a simple Web-based application for prescription generation, when done upload to a GitHub public repository and send the link to us.
+
+User Stories
+
+The high-level functional requirements are as follows:
+
+- No anonymous users are allowed to use the system. They will be redirected to the login page. Use H2 or SQLite Database for user credentials for login.
+
+- After login, show a list of prescriptions generated for a particular date range (by default the current month) in tabular format. This date range can be selected/changed by the user and the result will be shown accordingly.
+
+- Allow the authenticated users to create new prescriptions, which will be saved in DB. Note that you should show proper error messages when invalid data is submitted on form submission. The prescription will contain:
+  - Prescription Date (valid date, mandatory)
+  - Patient Name (text, mandatory)
+  - Patient Age (integer, valid age range, mandatory)
+  - Patient Gender (select box, mandatory)
+  - Diagnosis (text area)
+  - Medicines (Text area)
+  - Next visit date (valid date, optional)
+
+- Allow user to edit a prescription entry
+
+- Allow the user to delete a prescription entity.
+
+- Create a report: Day-wise prescription count [day, prescription count]
+
+- Create a REST API to get the prescription list (GET /API/v1/prescription) which will return JSON
+
+- Consume this REST API, show it in tabular format on a page:
+  https://rxnav.nlm.nih.gov/REST/interaction/interaction.json?rxcui=341248
+
+Bonus points:
+- Add Swagger for API Documentation
+- Ask for confirmation before deleting any prescription entry
+- Make the UI responsive and beautiful. You can use any UI framework (React) if needed.
+- Make form validation on the client side too using JavaScript
